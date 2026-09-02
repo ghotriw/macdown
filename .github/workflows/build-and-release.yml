@@ -23,15 +23,9 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Setup Ruby and CocoaPods
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.2'
-          bundler-cache: true
-
       - name: Install Pods
         run: |
-          bundle exec pod install || pod install
+          pod install
 
       - name: Build parser
         run: |
