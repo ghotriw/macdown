@@ -1,0 +1,72 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Universal MacDown
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Ruby and CocoaPods
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+
+      - name: Install Pods
+        run: |
+          bundle exec pod install || pod install
+
+      - name: Build parser
+        run: |
+          make -C Dependency/peg-markdown-highlight
+
+      - name: Build MacDown (Universal)
+        run: |
+          xcodebuild -workspace MacDown.xcworkspace \
+            -scheme MacDown \
+            -configuration Release \
+            ONLY_ACTIVE_ARCH=NO \
+            -derivedDataPath build_output \
+            build
+
+      - name: Create Zip Archive
+        run: |
+          cd build_output/Build/Products/Release
+          ditto -c -k --sequesterRsrc --keepParent MacDown.app MacDown.app.zip
+          shasum -a 256 MacDown.app.zip > MacDown.app.zip.sha256
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MacDown-Universal
+          path: |
+            build_output/Build/Products/Release/MacDown.app.zip
+            build_output/Build/Products/Release/MacDown.app.zip.sha256
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build_output/Build/Products/Release/MacDown.app.zip
+            build_output/Build/Products/Release/MacDown.app.zip.sha256
+          draft: false
+          prerelease: false
+          generate_release_notes: true
