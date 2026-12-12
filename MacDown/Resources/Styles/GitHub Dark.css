@@ -1,0 +1,172 @@
+body {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #232830;
+  color: #d2d7df;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 24px 0 16px;
+  color: #d2d7df;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1, h2 {
+  padding-bottom: .3em;
+  border-bottom: 1px solid #373c44;
+}
+
+h1 { font-size: 2em; }
+h2 { font-size: 1.5em; }
+h3 { font-size: 1.25em; }
+h4, h5, h6 { font-size: 1em; }
+h6 { color: #b1bac4; }
+body > :first-child { margin-top: 0; }
+a { color: #5789e0; }
+img { max-width: 100%; }
+strong, b { font-weight: 600; }
+
+p, ul, ol, pre, table, blockquote {
+  margin: 0 0 16px;
+}
+
+ul, ol { padding-left: 2em; }
+li + li { margin-top: .25em; }
+li > ul, li > ol, li > p:last-child, blockquote > :last-child { margin-bottom: 0; }
+li > ul, li > ol { margin-top: 0; }
+li.task-list-item { list-style-type: none; }
+
+.task-list-item input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin: 0 4px 0 -22px;
+  vertical-align: -1px;
+  background: #282d35;
+  border: 1px solid #9198a1;
+  border-radius: 4px;
+}
+
+.task-list-item input[type="checkbox"]:checked {
+  background: #1f6feb center / 12px 12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
+  border-color: #388bfd;
+}
+
+@media (max-width: 680px) {
+  body { padding: 16px; }
+  h1 { font-size: 1.75em; }
+  h2 { font-size: 1.375em; }
+}
+
+hr { border: 0; border-top: 3px solid #373c44; }
+
+blockquote {
+  padding: 0 1em;
+  border-left: 4px solid #373c44;
+  color: #b1bac4;
+}
+
+code, pre, kbd {
+  font: 85%/1.45 Menlo, Consolas, monospace;
+  background: #31363e;
+  padding: .2em .4em;
+  border-radius: 5px;
+}
+
+/* Override Prism even when its stylesheet loads last. */
+pre, body pre[class*="language-"] {
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 0;
+  color: #d2d7df;
+  text-shadow: none;
+  font: 85%/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow: auto;
+  background: #282d35;
+}
+
+body pre.line-numbers {
+  padding-left: 3.8em;
+}
+
+pre code, pre code[class*="language-"] {
+  padding: 0;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  text-shadow: none;
+}
+
+body pre[class*="language-"] .token {
+  color: inherit;
+  background: transparent;
+}
+
+body pre[class*="language-"] .token.comment { color: #a6b0bd; }
+body pre[class*="language-"] .token.keyword { color: #ff938a; }
+body pre[class*="language-"] .token.string { color: #a5d6ff; }
+body pre[class*="language-"] .token.number, body pre[class*="language-"] .token.boolean { color: #79c0ff; }
+body pre[class*="language-"] .token.function { color: #d2a8ff; }
+body pre[class*="language-"] code.language-bash .token, body pre[class*="language-"] code.language-shell .token { color: inherit; }
+
+table {
+  display: block;
+  overflow: auto;
+  border-collapse: collapse;
+}
+
+th, td { padding: .4em .8em; border: 1px solid #373c44; }
+th, tr:nth-child(even) { background: #282d35; }
+::selection { background: #264f78; color: white; }
+
+h1 code, h2 code, h3 code, h4 code, h5 code, h6 code {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  padding: 0 .25em;
+}
+
+blockquote.github-note, blockquote.github-important {
+  color: inherit;
+  border-color: #456fbc;
+  padding: 4px 16px;
+}
+
+.github-note-title, .github-important-title {
+  display: flex;
+  align-items: center;
+  color: #5789e0;
+  font-weight: 600;
+}
+
+blockquote.github-important { border-color: #825ac5; }
+.github-important-title { color: #a17bea; }
+
+.github-important-title::before {
+  content: "";
+  flex: 0 0 16px;
+  height: 16px;
+  margin-right: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a17bea' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 1h12q1 0 1 1v9q0 1-1 1H8l-4 3v-3H2q-1 0-1-1V2q0-1 1-1Z M8 4v2.5 M8 9v.1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.github-note-title::before {
+  content: "i";
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: bold 12px/13px Georgia, serif;
+  text-align: center;
+}
+
+body pre[class*="language-"] code.language-swift .token.label { color: #9bd990; }
+body pre[class*="language-"] code.language-swift .token.comment { color: inherit; }

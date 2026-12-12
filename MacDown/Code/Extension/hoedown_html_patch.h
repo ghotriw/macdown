@@ -24,6 +24,10 @@ typedef struct hoedown_html_renderer_state_extra {
 
 } hoedown_html_renderer_state_extra;
 
+void hoedown_patch_render_normal_text(
+    hoedown_buffer *ob, const hoedown_buffer *text,
+    const hoedown_renderer_data *data);
+
 void hoedown_patch_render_blockcode(
     hoedown_buffer *ob, const hoedown_buffer *text, const hoedown_buffer *lang,
     const hoedown_renderer_data *data);

@@ -17,6 +17,24 @@
     (opt->flags & HOEDOWN_HTML_BLOCKCODE_INFORMATION)
 #define USE_TASK_LIST(opt) (opt->flags & HOEDOWN_HTML_USE_TASK_LIST)
 
+// Hoedown sends backslash escapes as single-character text runs.
+// Keep escaped delimiters distinct from a contiguous [!NOTE] or [!IMPORTANT]
+// until the style is applied, without changing the displayed text.
+void hoedown_patch_render_normal_text(
+    hoedown_buffer *ob, const hoedown_buffer *text,
+    const hoedown_renderer_data *data)
+{
+    if (!text || !text->size)
+        return;
+    if (text->size == 1 && text->data[0] == '[' && !ob->size)
+        HOEDOWN_BUFPUTSL(ob, "&#91;");
+    else if (text->size == 1 && text->data[0] == ']' &&
+             ob->size >= 2 && ob->data[0] == '[' && ob->data[1] == '!')
+        HOEDOWN_BUFPUTSL(ob, "&#93;");
+    else
+        hoedown_escape_html(ob, text->data, text->size, 0);
+}
+
 // rndr_blockcode from HEAD. The "language-" prefix in class in needed to make
 // the HTML compatible with Prism.
 void hoedown_patch_render_blockcode(

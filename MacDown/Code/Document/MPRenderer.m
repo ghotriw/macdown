@@ -309,6 +309,7 @@ NS_INLINE hoedown_renderer *MPCreateHTMLRenderer(MPRenderer *renderer)
     int flags = renderer.rendererFlags;
     hoedown_renderer *htmlRenderer = hoedown_html_renderer_new(
         flags, kMPRendererTOCLevel);
+    htmlRenderer->normal_text = hoedown_patch_render_normal_text;
     htmlRenderer->blockcode = hoedown_patch_render_blockcode;
     htmlRenderer->listitem = hoedown_patch_render_listitem;
     
@@ -502,6 +503,49 @@ NS_INLINE void MPFreeHTMLRenderer(hoedown_renderer *htmlRenderer)
     return stylesheets;
 }
 
+- (BOOL)usesGitHubDark
+{
+    NSString *style = [self.delegate rendererStyleName:self];
+    return [[style stringByDeletingPathExtension] isEqualToString:@"GitHub Dark"];
+}
+
+- (NSString *)bodyWithStyles:(BOOL)withStyles
+{
+    NSString *body = self.currentHtml;
+    if (!withStyles || !self.usesGitHubDark || ![body containsString:@"[!"])
+        return body;
+
+    // Hoedown emits a newline after both soft breaks and explicit <br> tags.
+    // A marker in its own paragraph needs no replacement opening paragraph.
+    for (NSString *label in @[@"Note", @"Important"])
+    {
+        NSString *marker = [NSString stringWithFormat:
+            @"<blockquote>\n<p>\\[(?i:!%@)\\][ \\t]*", label];
+        NSString *title = [NSString stringWithFormat:
+            @"<blockquote class=\"github-%@\">\n"
+             "<p class=\"github-%@-title\">%@</p>",
+            label.lowercaseString, label.lowercaseString, label];
+        body = [body stringByReplacingOccurrencesOfString:
+                [marker stringByAppendingString:@"</p>"]
+                withString:title options:NSRegularExpressionSearch
+                range:NSMakeRange(0, body.length)];
+        body = [body stringByReplacingOccurrencesOfString:
+                [marker stringByAppendingString:@"(?:<br/?>){0,2}\n"]
+                withString:[title stringByAppendingString:@"\n<p>"]
+                options:NSRegularExpressionSearch range:NSMakeRange(0, body.length)];
+    }
+    return body;
+}
+
+- (void)appendStyleScriptsTo:(NSMutableArray *)scripts
+{
+    if (self.usesGitHubDark)
+    {
+        NSURL *url = MPExtensionURL(@"github-dark", @"js");
+        [scripts addObject:[MPScript javaScriptWithURL:url]];
+    }
+}
+
 - (NSArray *)scripts
 {
     id<MPRendererDelegate> d = self.delegate;
@@ -514,6 +558,7 @@ NS_INLINE void MPFreeHTMLRenderer(hoedown_renderer *htmlRenderer)
     if ([d rendererHasSyntaxHighlighting:self])
     {
         [scripts addObjectsFromArray:self.prismScripts];
+        [self appendStyleScriptsTo:scripts];
         // mermaid
         if ([d rendererHasMermaid:self])
         {
@@ -645,7 +690,7 @@ NS_INLINE void MPFreeHTMLRenderer(hoedown_renderer *htmlRenderer)
 
     NSString *title = [self.dataSource rendererHTMLTitle:self];
     NSString *html = MPGetHTML(
-        title, self.currentHtml, self.stylesheets, MPAssetFullLink,
+        title, [self bodyWithStyles:YES], self.stylesheets, MPAssetFullLink,
         self.scripts, MPAssetFullLink);
     [delegate renderer:self didProduceHTMLOutput:html];
 
@@ -694,10 +739,12 @@ NS_INLINE void MPFreeHTMLRenderer(hoedown_renderer *htmlRenderer)
     }
 
     NSString *title = [self.dataSource rendererHTMLTitle:self];
+    if (withStyles && withHighlighting)
+        [self appendStyleScriptsTo:scripts];
     if (!title)
         title = @"";
     NSString *html = MPGetHTML(
-        title, self.currentHtml, styles, stylesOption, scripts, scriptsOption);
+        title, [self bodyWithStyles:withStyles], styles, stylesOption, scripts, scriptsOption);
     return html;
 }
 
