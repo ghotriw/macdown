@@ -91,6 +91,21 @@ NS_INLINE void treat()
 }
 
 
+@interface MPPreferencesWindowController : MASPreferencesWindowController
+@end
+
+@implementation MPPreferencesWindowController
+
+- (void)windowDidLoad
+{
+    // Set the toolbar height before MASPreferences sizes the initial pane.
+    self.window.toolbarStyle = NSWindowToolbarStyleExpanded;
+    [super windowDidLoad];
+}
+
+@end
+
+
 @interface MPMainController ()
 @property (readonly) NSWindowController *preferencesWindowController;
 @end
@@ -193,17 +208,20 @@ NS_INLINE void treat()
 {
     if (!_preferencesWindowController)
     {
+        // MASPreferences treats NSNull as flexible toolbar space.
         NSArray *vcs = @[
+            [NSNull null],
             [[MPGeneralPreferencesViewController alloc] init],
             [[MPMarkdownPreferencesViewController alloc] init],
             [[MPEditorPreferencesViewController alloc] init],
             [[MPHtmlPreferencesViewController alloc] init],
             [[MPTerminalPreferencesViewController alloc] init],
+            [NSNull null],
         ];
         NSString *title = NSLocalizedString(@"Preferences",
                                             @"Preferences window title.");
 
-        typedef MASPreferencesWindowController WC;
+        typedef MPPreferencesWindowController WC;
         _preferencesWindowController =
             [[WC alloc] initWithViewControllers:vcs title:title];
     }

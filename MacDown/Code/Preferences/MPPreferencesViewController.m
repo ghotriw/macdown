@@ -23,6 +23,19 @@ NSString * const MPDidRequestEditorSetupNotification =
                           bundle:nil];
 }
 
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+
+    // MASPreferences caches the pane bounds on first display. Leave room
+    // for all five toolbar items and the current system control sizes.
+    NSSize fitting = self.view.fittingSize;
+    NSSize size = self.view.frame.size;
+    size.width = MAX(520, MAX(size.width, fitting.width));
+    size.height = MAX(size.height, fitting.height);
+    [self.view setFrameSize:size];
+}
+
 - (MPPreferences *)preferences
 {
     return [MPPreferences sharedInstance];
